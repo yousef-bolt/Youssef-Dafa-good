@@ -100,7 +100,7 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       id: "d360_bank",
       name: "D360 Bank",
       nameAr: "بنك دال ثلاثمائة وستون",
-      logo: "https://upload.wikimedia.org/wikipedia/ar/thumb/a/a2/Saudi_Investment_Bank_logo.svg/512px-Saudi_Investment_Bank_logo.svg.png",
+      logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/d360-bank.png",
       color: "#000000",
     },
   ],

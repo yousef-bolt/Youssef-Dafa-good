@@ -21,10 +21,10 @@ const BankLogo: React.FC<BankLogoProps> = ({
   const [imageError, setImageError] = useState(false);
   
   const sizeClasses = {
-    sm: 'h-8 w-8 text-xs',
-    md: 'h-12 w-12 text-sm',
-    lg: 'h-16 w-16 text-base',
-    xl: 'h-24 w-24 text-lg'
+    sm: 'h-6 w-6 sm:h-8 sm:w-8 text-[10px] sm:text-xs',
+    md: 'h-10 w-10 sm:h-12 sm:w-12 text-xs sm:text-sm',
+    lg: 'h-14 w-full sm:h-16 sm:w-16 text-sm sm:text-base',
+    xl: 'h-20 w-20 sm:h-24 sm:w-24 text-base sm:text-lg'
   };
 
   const getInitials = (name: string) => {
@@ -41,7 +41,7 @@ const BankLogo: React.FC<BankLogoProps> = ({
 
   if (logoPath && !imageError) {
     return (
-      <div className={`w-full h-full flex items-center justify-center p-2 ${className}`}>
+      <div className={`w-full h-full flex items-center justify-center ${size === 'lg' ? 'p-0' : 'p-1.5 sm:p-2'} ${className}`}>
         <img
           src={logoPath}
           alt={`${bankName} logo`}
