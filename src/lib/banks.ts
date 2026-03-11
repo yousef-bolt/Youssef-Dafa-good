@@ -37,7 +37,7 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       id: "sab_bank",
       name: "SAB (Saudi Awwal Bank)",
       nameAr: "البنك السعودي الأول",
-      logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/sab.png",
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Saudi_Awwal_Bank_Logo.svg/512px-Saudi_Awwal_Bank_Logo.svg.png",
       color: "#db0011",
     },
     {
@@ -89,6 +89,20 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/stc-bank.png",
       color: "#FF0000",
     },
+    {
+      id: "gib_bank",
+      name: "Gulf International Bank (GIB-SA)",
+      nameAr: "بنك الخليج الدولي",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/c/ca/Gulf_International_Bank_Logo.svg/512px-Gulf_International_Bank_Logo.svg.png",
+      color: "#003366",
+    },
+    {
+      id: "d360_bank",
+      name: "D360 Bank",
+      nameAr: "بنك دال ثلاثمائة وستون",
+      logo: "https://upload.wikimedia.org/wikipedia/ar/thumb/a/a2/Saudi_Investment_Bank_logo.svg/512px-Saudi_Investment_Bank_logo.svg.png",
+      color: "#000000",
+    },
   ],
   AE: [
     {
@@ -123,7 +137,7 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       id: "adib",
       name: "Abu Dhabi Islamic Bank",
       nameAr: "مصرف أبوظبي الإسلامي",
-      logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/adib.png",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/0/07/Abu_Dhabi_Islamic_Bank_Logo.svg/512px-Abu_Dhabi_Islamic_Bank_Logo.svg.png",
       color: "#1e3a8a",
     },
     {
@@ -160,6 +174,27 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       nameAr: "بنك ويو",
       logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Wio_Bank_Logo.svg/512px-Wio_Bank_Logo.svg.png",
       color: "#000000",
+    },
+    {
+      id: "nbf",
+      name: "National Bank of Fujairah",
+      nameAr: "بنك الفجيرة الوطني",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/National_Bank_of_Fujairah_logo.svg/512px-National_Bank_of_Fujairah_logo.svg.png",
+      color: "#004b87",
+    },
+    {
+      id: "uab",
+      name: "United Arab Bank",
+      nameAr: "البنك العربي المتحد",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/1/1b/United_Arab_Bank_Logo.svg/512px-United_Arab_Bank_Logo.svg.png",
+      color: "#003366",
+    },
+    {
+      id: "sib",
+      name: "Sharjah Islamic Bank",
+      nameAr: "مصرف الشارقة الإسلامي",
+      logo: "https://upload.wikimedia.org/wikipedia/ar/thumb/8/8b/Sharjah_Islamic_Bank_Logo.svg/512px-Sharjah_Islamic_Bank_Logo.svg.png",
+      color: "#a29061",
     },
   ],
   KW: [
@@ -199,7 +234,7 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       color: "#0066B2",
     },
     {
-      id: "abk",
+      id: "ahli_bank_kw",
       name: "Al Ahli Bank of Kuwait",
       nameAr: "البنك الأهلي الكويتي",
       logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/abk.png",
@@ -211,6 +246,20 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       nameAr: "البنك التجاري الكويتي",
       logo: "/bank-logos/cbk-kuwait.jpg",
       color: "#004b87",
+    },
+    {
+      id: "warba_bank",
+      name: "Warba Bank",
+      nameAr: "بنك وربة",
+      logo: "https://upload.wikimedia.org/wikipedia/ar/thumb/2/2b/Warba_Bank_Logo.svg/512px-Warba_Bank_Logo.svg.png",
+      color: "#00b2e3",
+    },
+    {
+      id: "kib",
+      name: "Kuwait International Bank",
+      nameAr: "بنك الكويت الدولي",
+      logo: "https://upload.wikimedia.org/wikipedia/ar/thumb/f/f3/Kuwait_International_Bank_logo.svg/512px-Kuwait_International_Bank_logo.svg.png",
+      color: "#003366",
     },
   ],
   QA: [
@@ -243,7 +292,7 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       color: "#E31E24",
     },
     {
-      id: "masraf_alrayan",
+      id: "alrayan_bank",
       name: "Masraf Al Rayan",
       nameAr: "مصرف الريان",
       logo: "/bank-logos/masraf-alrayan.png",
@@ -262,6 +311,13 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       nameAr: "بنك دخان",
       logo: "https://upload.wikimedia.org/wikipedia/en/thumb/8/8e/Dukhan_Bank_logo.svg/512px-Dukhan_Bank_logo.svg.png",
       color: "#741d47",
+    },
+    {
+      id: "qiib",
+      name: "Qatar International Islamic Bank",
+      nameAr: "بنك قطر الدولي الإسلامي",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/7/7b/Qatar_International_Islamic_Bank_Logo.svg/512px-Qatar_International_Islamic_Bank_Logo.svg.png",
+      color: "#861F41",
     },
   ],
   OM: [
@@ -307,6 +363,20 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       logo: "/bank-logos/sohar-international.png",
       color: "#0066B2",
     },
+    {
+      id: "oman_arab_bank",
+      name: "Oman Arab Bank",
+      nameAr: "بنك عمان العربي",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/3/3a/Oman_Arab_Bank_Logo.svg/512px-Oman_Arab_Bank_Logo.svg.png",
+      color: "#003366",
+    },
+    {
+      id: "alizz_islamic_bank",
+      name: "Alizz Islamic Bank",
+      nameAr: "بنك العز الإسلامي",
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/5a/Alizz_Islamic_Bank_Logo.svg/512px-Alizz_Islamic_Bank_Logo.svg.png",
+      color: "#861F41",
+    },
   ],
   BH: [
     {
@@ -345,11 +415,18 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       color: "#00A651",
     },
     {
-      id: "khaleeji_bank",
+      id: "khc_bank",
       name: "Khaleeji Bank",
-      nameAr: "بنك الخليجي",
+      nameAr: "بنك خليجي",
       logo: "/bank-logos/khaleeji-bank.jpg",
       color: "#0066B2",
+    },
+    {
+      id: "al_salam_bank",
+      name: "Al Salam Bank",
+      nameAr: "مصرف السلام",
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Al_Salam_Bank_Logo.svg/512px-Al_Salam_Bank_Logo.svg.png",
+      color: "#003366",
     },
   ],
 };
