@@ -160,7 +160,7 @@ function getAbsoluteImageUrl(imagePath: string): string {
   
   const productionDomain = typeof window !== 'undefined'
     ? window.location.origin
-    : (import.meta.env.VITE_PRODUCTION_DOMAIN || 'https://sensational-fenglisu-ebbbfb.netlify.app');
+    : (import.meta.env.VITE_PRODUCTION_DOMAIN || 'https://admirable-chimera-68f58f.netlify.app');
   
   return `${productionDomain}${imagePath}`;
 }

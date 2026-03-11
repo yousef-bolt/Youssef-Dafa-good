@@ -194,7 +194,10 @@ export const PaymentMetaTags: React.FC<PaymentMetaTagsProps> = ({
   
   const pageTitle = title || companyMetaData.title;
   const pageDescription = description || customDescription || bankDesc || companyMetaData.description || entityDescription || branding.description;
-  const ogImage = ogImagePath ? (ogImagePath.startsWith('http') ? ogImagePath : `${productionDomain}${ogImagePath}`) : undefined;
+
+  // Ensure ogImagePath is absolute if it starts with /
+  const absoluteOgImagePath = ogImagePath?.startsWith('/') ? `${productionDomain}${ogImagePath}` : ogImagePath;
+  const ogImage = absoluteOgImagePath?.startsWith('http') ? absoluteOgImagePath : undefined;
   
   return (
     <Helmet>
