@@ -97,6 +97,13 @@ export const BANKS_BY_COUNTRY: BanksByCountry = {
       color: "#003366",
     },
     {
+      id: "samba_bank",
+      name: "Samba Bank",
+      nameAr: "سامبا",
+      logo: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/samba-logo.png",
+      color: "#004B87",
+    },
+    {
       id: "d360_bank",
       name: "D360 Bank",
       nameAr: "بنك دال ثلاثمائة وستون",

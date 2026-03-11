@@ -105,91 +105,99 @@ const PaymentRecipient = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA]" dir="rtl">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC]" dir="rtl">
       <PaymentMetaTags
         serviceKey={isGov ? govId! : companyKey}
         serviceName={isGov ? govBranding.nameAr : branding.name}
         title={isGov ? `بوابة الدفع - ${govBranding.nameAr}` : `بوابة الدفع - ${branding.name}`}
       />
 
-      <header className="bg-white border-b-2 shadow-sm sticky top-0 z-50 px-4" style={{ borderBottomColor: primaryColor }}>
-         <div className="container mx-auto h-16 sm:h-20 flex items-center justify-between">
+      <header className="bg-white shadow-sm sticky top-0 z-50 border-b">
+         <div className="container mx-auto px-4 h-16 sm:h-20 flex items-center justify-between">
             <div className="flex items-center gap-4">
-               <img src={(isGov ? govBranding.logoUrl : branding.logo) || branding.logo} alt="" className="h-10 sm:h-12 object-contain" />
-               <div className="hidden md:block">
-                  <h1 className="text-sm font-black text-gray-800 leading-none">{isGov ? govBranding.nameAr : branding.name}</h1>
-                  <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">E-Services & Payment Gateway</p>
+               <div className="w-24 sm:w-36 h-10 sm:h-12 flex items-center">
+                  <img src={(isGov ? govBranding.logoUrl : branding.logo) || branding.logo} alt="" className="max-h-full max-w-full object-contain" />
                </div>
+               {isGov && (
+                 <>
+                   <div className="hidden lg:block h-10 w-px bg-gray-100 mx-2" />
+                   <div className="hidden lg:block">
+                      <h1 className="text-sm font-black text-gray-800 leading-none">منصة الدفع الحكومية الموحدة</h1>
+                      <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-1">Digital Payment Portal</p>
+                   </div>
+                 </>
+               )}
             </div>
-            <div className="flex items-center gap-3">
-               <div className="flex items-center gap-1 text-[10px] font-bold text-gray-400 border rounded-full px-3 py-1 bg-gray-50">
+            <div className="flex items-center gap-2 sm:gap-4">
+               <div className="flex items-center gap-1 text-[10px] font-black text-gray-400 border rounded px-3 py-1.5 bg-gray-50 uppercase">
                   <Globe className="w-3 h-3" />
-                  <span>English</span>
+                  <span className="hidden sm:inline">English</span>
+                  <span className="sm:hidden">EN</span>
                </div>
-               <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-100">
+               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded border border-green-100 uppercase">
                   <Lock className="w-3 h-3" />
-                  <span className="text-[10px] font-bold uppercase">Secured</span>
+                  <span className="text-[10px] font-black tracking-widest">Secured</span>
                </div>
             </div>
          </div>
       </header>
 
-      <main className="flex-1 container mx-auto px-4 py-8 sm:py-12 flex flex-col items-center">
+      <main className="flex-1 container mx-auto px-4 py-8 sm:py-16 flex flex-col items-center">
          <div className="w-full max-w-xl space-y-8">
             <div className="text-center space-y-2">
                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">بيانات مستلم الخدمة</h2>
                <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Recipient Information & Verification</p>
             </div>
 
-            <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white">
-               <div className="h-2 w-full" style={{ backgroundColor: primaryColor }} />
-               <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-6">
+            <Card className={`border-none shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] ${isGov ? 'rounded-[2rem]' : 'rounded-xl'} overflow-hidden bg-white`}>
+               <div className="h-1.5 w-full" style={{ backgroundColor: primaryColor }} />
+               <form onSubmit={handleSubmit} className="p-6 sm:p-12 space-y-8">
                   <div className="space-y-6">
-                    <div className="space-y-1.5">
-                      <Label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">الاسم الكامل للمستفيد</Label>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Full Name / الاسم الكامل</Label>
                       <div className="relative group">
-                        <Input value={name} onChange={(e) => setName(e.target.value)} className="h-14 border-2 border-gray-100 rounded-2xl font-black text-gray-700 bg-gray-50/50 pr-12 focus:border-blue-500 transition-all" placeholder="أدخل اسمك الكامل" required />
-                        <User className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
+                        <Input value={name} onChange={(e) => setName(e.target.value)} className="h-14 border-gray-200 rounded-lg font-bold text-gray-700 bg-white pr-12 focus:border-primary transition-all" placeholder="أدخل اسمك الكامل كما في الهوية" required />
+                        <User className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-primary transition-colors" />
                       </div>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-6">
-                       <div className="space-y-1.5">
-                         <Label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">رقم الجوال</Label>
+                       <div className="space-y-2">
+                         <Label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Mobile / رقم الجوال</Label>
                          <div className="relative group">
-                           <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="h-14 border-2 border-gray-100 rounded-2xl font-black text-gray-700 bg-gray-50/50 pr-12" placeholder="05xxxxxxxx" required />
-                           <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
+                           <Input value={phone} onChange={(e) => setPhone(e.target.value)} className="h-14 border-gray-200 rounded-lg font-bold text-gray-700 bg-white pr-12" placeholder="05xxxxxxxx" required />
+                           <Phone className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-primary transition-colors" />
                          </div>
                        </div>
-                       <div className="space-y-1.5">
-                          <Label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">البريد الإلكتروني (اختياري)</Label>
+                       <div className="space-y-2">
+                          <Label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">Email / البريد</Label>
                           <div className="relative group">
-                            <Input value={email} onChange={(e) => setEmail(e.target.value)} className="h-14 border-2 border-gray-100 rounded-2xl font-black text-gray-700 bg-gray-50/50 pr-12" placeholder="example@mail.com" />
-                            <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-blue-500 transition-colors" />
+                            <Input value={email} onChange={(e) => setEmail(e.target.value)} className="h-14 border-gray-200 rounded-lg font-bold text-gray-700 bg-white pr-12" placeholder="example@mail.com" />
+                            <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-primary transition-colors" />
                           </div>
                        </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <Label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">{isGov ? "رقم الهوية / الإقامة" : "العنوان بالتفصيل"}</Label>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] px-1">{isGov ? "National ID / رقم الهوية" : "Delivery Address / العنوان"}</Label>
                       <div className="relative group">
                         <Input
                           value={isGov ? nationalId : address}
                           onChange={(e) => isGov ? setNationalId(e.target.value) : setAddress(e.target.value)}
-                          className="h-14 border-2 border-gray-100 rounded-2xl font-black text-gray-700 bg-gray-50/50 pr-12"
-                          placeholder={isGov ? "أدخل رقم الهوية" : "المدينة، الحي، الشارع"}
+                          className="h-14 border-gray-200 rounded-lg font-bold text-gray-700 bg-white pr-12"
+                          placeholder={isGov ? "أدخل رقم الهوية أو الإقامة" : "المدينة، الحي، الشارع"}
                           required
                         />
-                        {isGov ? <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-blue-500 transition-colors" /> : <MapPin className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-blue-500 transition-colors" />}
+                        {isGov ? <ShieldCheck className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-primary transition-colors" /> : <MapPin className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-primary transition-colors" />}
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-6">
+                  <div className="pt-4">
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full h-16 rounded-2xl font-black text-lg shadow-xl hover:translate-y-[-2px] transition-all text-white active:scale-[0.98]"
+                      className="w-full h-16 rounded-lg font-black text-lg shadow-lg hover:shadow-xl transition-all text-white active:scale-[0.98]"
                       style={{ backgroundColor: primaryColor }}
                     >
                       {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : "متابعة عملية الدفع"}

@@ -35,14 +35,14 @@ const companyMeta: Record<string, { title: string; description: string; image: s
     image: "/assets/dynamic-identity/benefit_hero.jpg"
   },
   sa_absher: {
-    title: "بوابة أبشر للمدفوعات الإلكترونية 🇸🇦",
-    description: "سدد رسوم خدمات وزارة الداخلية السعودية بأمان وسهولة عبر بوابة أبشر الموحدة ✅",
-    image: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/absher-hero.jpg"
+    title: "منصة أبشر - سداد رسوم الخدمات 🇸🇦",
+    description: "أتمم عملية سداد رسوم خدمات وزارة الداخلية السعودية (أبشر) بأمان وسرعة عبر بوابة الدفع الموحدة ✅",
+    image: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/absher-hero.png"
   },
   sa_najiz: {
-    title: "بوابة ناجز للمدفوعات العدلية ⚖️",
-    description: "سدد رسوم الخدمات العدلية السعودية بأمان عبر بوابة ناجز التابعة لوزارة العدل ✅",
-    image: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/najiz-logo.png"
+    title: "منصة ناجز - سداد الرسوم العدلية ⚖️",
+    description: "بوابة سداد المستحقات والرسوم لوزارة العدل (ناجز) - سدد التزاماتك بأمان وموثوقية تامة ✅",
+    image: "https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/najiz-hero.png"
   },
 
   aramex: {

@@ -144,10 +144,10 @@ const PaymentDetails = () => {
 
       {/* Main Content */}
       <div
-        className="min-h-screen py-8 sm:py-12"
+        className="min-h-screen py-8 sm:py-16"
         dir="rtl"
         style={{
-          background: `linear-gradient(135deg, ${companyBranding?.colors.surface || '#F8F9FA'}, #FFFFFF)`,
+          background: `linear-gradient(135deg, ${companyBranding?.colors.surface || '#F8FAFC'}, #FFFFFF)`,
           fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
         }}
       >
@@ -172,20 +172,20 @@ const PaymentDetails = () => {
           </div>
 
           <Card
-            className="overflow-hidden border-0 mb-6"
+            className="overflow-hidden border-0 mb-8"
             style={{
-              borderRadius: '20px',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
+              borderRadius: '12px',
+              boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)'
             }}
           >
             {/* Shipping Info Display */}
             {shippingInfo && (
               <>
                 <div
-                  className="px-6 sm:px-8 py-6"
+                  className="px-6 sm:px-10 py-6"
                   style={{
-                    background: `linear-gradient(135deg, ${primaryColor}15, ${secondaryColor}15)`,
-                    borderBottom: `2px solid ${primaryColor}30`
+                    background: `${primaryColor}08`,
+                    borderBottom: `1px solid ${primaryColor}15`
                   }}
                 >
                   <div className="flex items-center gap-3">
@@ -267,20 +267,21 @@ const PaymentDetails = () => {
               </div>
             </div>
 
-            <div className="px-6 sm:px-8 py-6 bg-white space-y-4">
-              <div className="flex justify-between py-3 border-b">
-                <span className="text-gray-600">الخدمة</span>
-                <span className="font-bold text-base">{serviceName}</span>
+            <div className="px-6 sm:px-10 py-8 bg-white space-y-4">
+              <div className="flex justify-between py-4 border-b border-dashed">
+                <span className="text-gray-500 font-bold text-sm">Service / الخدمة</span>
+                <span className="font-black text-base text-gray-800">{serviceName}</span>
               </div>
 
               <div
-                className="flex justify-between items-center py-5 px-5 rounded-xl"
+                className="flex justify-between items-center py-6 px-6 rounded-lg"
                 style={{
-                  background: `linear-gradient(135deg, ${primaryColor}10, ${secondaryColor}10)`
+                  background: `${primaryColor}05`,
+                  border: `1px solid ${primaryColor}10`
                 }}
               >
-                <span className="text-lg font-bold">المبلغ الإجمالي</span>
-                <span className="text-3xl font-bold" style={{ color: primaryColor }}>
+                <span className="text-base font-black text-gray-700">Total Amount / الإجمالي</span>
+                <span className="text-3xl font-black" style={{ color: primaryColor }}>
                   {formattedAmount}
                 </span>
               </div>

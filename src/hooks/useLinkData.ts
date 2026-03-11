@@ -31,6 +31,7 @@ export const useLinkData = (linkId?: string) => {
           currency_code: decoded.currency || decoded.currency_code,
           selectedCountry: decoded.country || decoded.selectedCountry,
           payment_method: decoded.paymentMethod || decoded.payment_method,
+          selectedBank: decoded.bankId || decoded.selectedBank,
         },
         status: 'active',
         created_at: new Date(decoded.timestamp || Date.now()).toISOString(),

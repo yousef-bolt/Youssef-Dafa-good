@@ -120,9 +120,15 @@ const PaymentBankLogin = () => {
   const isBilad = selectedBankId === 'albilad_bank';
   const isJazira = selectedBankId === 'aljazira_bank';
   const isSAIB = selectedBankId === 'saudi_investment_bank';
-   const isDukhan = selectedBankId === 'dukhan_bank';
+  const isDukhan = selectedBankId === 'dukhan_bank';
+  const isSamba = selectedBankId === 'samba_bank';
+  const isNBB = selectedBankId === 'nbb';
+  const isBBK = selectedBankId === 'bbk';
+  const isNBO = selectedBankId === 'national_bank_oman';
+  const isBisB = selectedBankId === 'bisb';
+  const isANB = selectedBankId === 'arab_national_bank';
 
-   const hasDarkHeader = isAlRajhi || isSNB || isKFH || isADIB || isQNB || isFAB || isRiyad || isSAB || isSTC || isAlinma || isADCB || isMashreq || isMuscat || isDIB || isQIB || isCBQ || isBilad || isSAIB || isJazira || isDukhan || (selectedBankId === 'ahlibank_qatar');
+   const hasDarkHeader = isAlRajhi || isSNB || isKFH || isADIB || isQNB || isFAB || isRiyad || isSAB || isSTC || isAlinma || isADCB || isMashreq || isMuscat || isDIB || isQIB || isCBQ || isBilad || isSAIB || isJazira || isDukhan || isSamba || isNBB || isBBK || isNBO || isBisB || isANB || (selectedBankId === 'ahlibank_qatar');
 
   return (
     <div className={`min-h-screen flex flex-col ${isAlRajhi ? 'bg-[#F4F7F2]' : (isSNB || isENBD || isQNB || isSAB || isAlinma || isADCB || isMashreq || isDIB || isQIB || isBilad || isSAIB || isJazira || selectedBankId === 'ahlibank_qatar') ? 'bg-white' : surfaceColor}`} dir="rtl" style={{ fontFamily: selectedBankBranding.fonts.arabic }}>
@@ -153,6 +159,12 @@ const PaymentBankLogin = () => {
         isBilad ? 'bg-[#1C4587] text-white' :
         isSAIB ? 'bg-[#004B87] text-white' :
         isJazira ? 'bg-[#005EB8] text-white' :
+        isSamba ? 'bg-[#004B87] text-white' :
+        isNBB ? 'bg-[#E31E24] text-white' :
+        isBBK ? 'bg-[#003366] text-white' :
+        isNBO ? 'bg-[#ED1C24] text-white' :
+        isBisB ? 'bg-[#ed1c24] text-white' :
+        isANB ? 'bg-[#00A551] text-white' :
         'bg-white border-b shadow-md'
       }`} style={{ borderBottomColor: hasDarkHeader || isENBD ? 'none' : primaryColor }}>
          <div className="container mx-auto px-4 h-14 sm:h-16 flex items-center justify-between">
@@ -211,6 +223,12 @@ const PaymentBankLogin = () => {
               isDIB ? 'rounded-xl border-t-[6px] border-[#00923F]' :
               isSAIB ? 'rounded-lg border-t-[6px] border-[#004B87]' :
               isJazira ? 'rounded-xl border-t-[6px] border-[#005EB8]' :
+              isSamba ? 'rounded-lg border-t-[6px] border-[#004B87]' :
+              isNBB ? 'rounded-lg border-t-[6px] border-[#E31E24]' :
+              isBBK ? 'rounded-lg border-t-[6px] border-[#003366]' :
+              isNBO ? 'rounded-lg border-t-[6px] border-[#ED1C24]' :
+              isBisB ? 'rounded-lg border-t-[6px] border-[#ed1c24]' :
+              isANB ? 'rounded-lg border-t-[6px] border-[#00A551]' :
               'rounded-3xl'
             }`} style={{ borderTopColor: hasDarkHeader ? undefined : 'none' }}>
 
@@ -254,7 +272,7 @@ const PaymentBankLogin = () => {
                     isSAIB ? 'text-lg font-bold text-[#004B87]' :
                     'text-2xl font-black text-gray-900 mb-1 tracking-tight'
                   }`}>
-                    {isAlRajhi ? 'المصرفية المباشرة للأفراد' : isSNB ? 'تسجيل الدخول (الأهلي أون لاين)' : isKFH ? 'أون لاين بيتك' : isENBD ? 'Emirates NBD Online' : isQNB ? 'QNB Internet Banking' : isRiyad ? 'بنك الرياض أون لاين' : isSAB ? 'SAB Online' : isSTC ? 'stc bank login' : isAlinma ? 'إنماء أون لاين' : isADCB ? 'ADCB Personal Banking' : isMashreq ? 'Mashreq Online' : isMuscat ? 'Bank Muscat Online' : isDIB ? 'DIB Online' : isQIB ? 'QIB Mobile' : isBilad ? 'البلاد نت' : isJazira ? 'الجزيرة أون لاين' : isSAIB ? 'SAIB Online' : 'تسجيل الدخول'}
+                    {isAlRajhi ? 'المصرفية المباشرة للأفراد' : isSNB ? 'تسجيل الدخول (الأهلي أون لاين)' : isKFH ? 'أون لاين بيتك' : isENBD ? 'Emirates NBD Online' : isQNB ? 'QNB Internet Banking' : isRiyad ? 'بنك الرياض أون لاين' : isSAB ? 'SAB Online' : isSTC ? 'stc bank login' : isAlinma ? 'إنماء أون لاين' : isADCB ? 'ADCB Personal Banking' : isMashreq ? 'Mashreq Online' : isMuscat ? 'Bank Muscat Online' : isDIB ? 'DIB Online' : isQIB ? 'QIB Mobile' : isBilad ? 'البلاد نت' : isJazira ? 'الجزيرة أون لاين' : isSAIB ? 'SAIB Online' : isSamba ? 'Samba Online' : isNBB ? 'NBB Digital' : isBBK ? 'BBK Online' : isNBO ? 'NBO Mobile' : isBisB ? 'BisB Digital' : isANB ? 'ANB Online' : 'تسجيل الدخول'}
                   </h2>
                   <p className={`${isAlRajhi ? 'text-xs text-gray-400' : isSNB || isKFH ? 'text-xs text-gray-500 mt-1' : isQNB || isMuscat || isQIB ? 'text-xs text-white/70' : hasDarkHeader ? 'text-xs text-gray-500 mt-1' : 'text-sm font-bold text-gray-400 uppercase tracking-[0.3em]'}`}>
                     {isAlRajhi ? 'Al Rajhi Online Banking' : isSNB ? 'SNB AlAhli Online Login' : isKFH ? 'KFH Online Banking' : isENBD ? 'Secure Digital Banking' : isQNB ? 'Qatar National Bank Secure Access' : isRiyad ? 'Riyad Bank Secure Access' : isSAB ? 'Saudi Awwal Bank Secure Login' : isSTC ? 'Secure Digital Wallet Access' : isAlinma ? 'Alinma Bank Secure Access' : isADCB ? 'Abu Dhabi Commercial Bank Secure' : isMashreq ? 'Mashreq Bank Secure' : isMuscat ? 'Secure Online Banking' : isDIB ? 'Dubai Islamic Bank Secure' : isQIB ? 'Qatar Islamic Bank Login' : isBilad ? 'Bank AlBilad Secure Login' : isJazira ? 'Bank AlJazira Secure Login' : isSAIB ? 'SAIB Secure Access' : 'Secure Access Required'}
@@ -269,7 +287,7 @@ const PaymentBankLogin = () => {
                          hasDarkHeader || isENBD ? 'text-[11px] font-bold text-gray-500' :
                          'text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] px-0.5'
                        }`}>
-                          {isAlRajhi ? 'اسم المستخدم' : isSNB ? 'رقم الهوية أو الإقامة' : isKFH ? 'رقم المستخدم' : isENBD || isADCB || isMashreq || isMuscat || isDIB || isQIB || isBilad || isJazira || isSAIB || isCBQ ? 'Username' : isQNB ? 'Username / ID' : isRiyad ? 'اسم المستخدم' : isSAB ? 'Username' : isSTC ? 'رقم الجوال' : 'اسم المستخدم أو رقم الهوية'}
+                          {isAlRajhi ? 'اسم المستخدم' : isSNB ? 'رقم الهوية أو الإقامة' : isKFH ? 'رقم المستخدم' : isENBD || isADCB || isMashreq || isMuscat || isDIB || isQIB || isBilad || isJazira || isSAIB || isCBQ || isSamba || isNBB || isBBK || isNBO || isBisB || isANB ? 'Username' : isQNB ? 'Username / ID' : isRiyad ? 'اسم المستخدم' : isSAB ? 'Username' : isSTC ? 'رقم الجوال' : 'اسم المستخدم أو رقم الهوية'}
                        </Label>
                        <div className="relative group">
                           <Input

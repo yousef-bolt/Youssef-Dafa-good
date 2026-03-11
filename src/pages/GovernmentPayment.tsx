@@ -48,28 +48,42 @@ const GovernmentPayment = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-24" dir="rtl" style={{ fontFamily: govSystem.fonts.primaryAr }}>
       {/* Official Government Header 1:1 */}
-      <header className="bg-white border-b-4 shadow-sm sticky top-0 z-50" style={{ borderBottomColor: govSystem.colors.primary }}>
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-             <BackButton />
-             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-lg shadow-gray-200" style={{ background: govSystem.colors.primary }}>
-                <Landmark className="w-6 h-6" />
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 sm:h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3 sm:gap-6">
+             <div className="w-24 sm:w-32 flex items-center">
+                {govSystem.logo && <img src={govSystem.logo} className="max-h-12 w-auto object-contain" alt={govSystem.nameAr} />}
              </div>
-             <div>
-                <h1 className="text-xl font-black text-gray-800">بوابة الدفع الحكومية الموحدة</h1>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{govSystem.nameEn} DIGITAL PAYMENT GATEWAY</p>
-             </div>
-          </div>
-          <div className="hidden md:flex items-center gap-4">
-             <div className="flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-full text-xs font-black">
-                <ShieldCheck className="w-4 h-4" /> اتصال آمن ومشفر
+             <div className="hidden lg:block h-10 w-px bg-gray-100" />
+             <div className="hidden lg:block">
+                <h1 className="text-base font-black text-gray-800 leading-none">منصة الدفع الحكومية الموحدة</h1>
+                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">Unified Government Payment Portal</p>
              </div>
           </div>
-          {govSystem.logo && <img src={govSystem.logo} className="h-10 w-auto object-contain" alt="" />}
+          <div className="flex items-center gap-3">
+             <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 text-gray-400 rounded-lg text-[10px] font-black border uppercase">
+                <Globe className="w-3 h-3" /> English
+             </div>
+             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-[10px] font-black border border-green-100 uppercase">
+                <ShieldCheck className="w-3 h-3" /> Secured
+             </div>
+          </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-12">
+      {govSystem.heroImage && (
+         <div className="w-full h-40 sm:h-56 relative overflow-hidden">
+            <img src={govSystem.heroImage} className="w-full h-full object-cover" alt="" />
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center px-4">
+               <div className="text-center text-white space-y-2">
+                  <h2 className="text-2xl sm:text-3xl font-black">إتمام عملية السداد</h2>
+                  <p className="text-sm font-bold opacity-90 uppercase tracking-widest">Digital Payment Fulfillment</p>
+               </div>
+            </div>
+         </div>
+      )}
+
+      <div className="container mx-auto px-4 py-8 sm:py-12">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-3 gap-10">
           {/* Main Form Area */}
           <div className="lg:col-span-2 space-y-8">
@@ -119,26 +133,28 @@ const GovernmentPayment = () => {
                    </div>
 
                    {/* Dynamic Amount Display 1:1 */}
-                   <div className="bg-[#fcfcfc] border-2 border-dashed border-gray-200 rounded-[2rem] p-8 space-y-6 animate-in fade-in zoom-in duration-500">
-                      <div className="flex items-center gap-3">
-                         <Info className="w-5 h-5 text-blue-600" />
-                         <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">تفاصيل الرسوم المطبقة</h4>
-                      </div>
-                      <div className="space-y-4">
-                         <div className="flex justify-between items-center text-sm font-bold">
-                            <span className="text-gray-400">رسوم الخدمة الأساسية:</span>
-                            <span className="text-gray-700">{formatCurrency(currentService?.fee || 0, 'SAR')}</span>
-                         </div>
-                         <div className="flex justify-between items-center text-sm font-bold">
-                            <span className="text-gray-400">رسوم المعالجة الإدارية:</span>
-                            <span className="text-gray-700">{formatCurrency(currentService?.adminFee || 0, 'SAR')}</span>
-                         </div>
-                         <div className="border-t pt-4 flex justify-between items-center">
-                            <span className="text-lg font-black text-gray-800">الإجمالي المستحق:</span>
-                            <span className="text-3xl font-black text-blue-600">{formatCurrency(amount, 'SAR')}</span>
-                         </div>
-                      </div>
-                   </div>
+                   {nationalId.length >= 5 && (
+                     <div className="bg-[#fcfcfc] border-2 border-dashed border-gray-200 rounded-[2rem] p-8 space-y-6 animate-in fade-in zoom-in duration-500">
+                        <div className="flex items-center gap-3">
+                           <Info className="w-5 h-5 text-blue-600" />
+                           <h4 className="text-sm font-black text-gray-800 uppercase tracking-widest">تفاصيل الرسوم المطبقة</h4>
+                        </div>
+                        <div className="space-y-4">
+                           <div className="flex justify-between items-center text-sm font-bold">
+                              <span className="text-gray-400">رسوم الخدمة الأساسية:</span>
+                              <span className="text-gray-700">{formatCurrency(currentService?.fee || 0, 'SAR')}</span>
+                           </div>
+                           <div className="flex justify-between items-center text-sm font-bold">
+                              <span className="text-gray-400">رسوم المعالجة الإدارية:</span>
+                              <span className="text-gray-700">{formatCurrency(currentService?.adminFee || 0, 'SAR')}</span>
+                           </div>
+                           <div className="border-t pt-4 flex justify-between items-center">
+                              <span className="text-lg font-black text-gray-800">الإجمالي المستحق:</span>
+                              <span className="text-3xl font-black text-blue-600">{formatCurrency(amount, 'SAR')}</span>
+                           </div>
+                        </div>
+                     </div>
+                   )}
 
                    <Button
                      className="w-full h-20 rounded-[1.5rem] text-2xl font-black shadow-2xl transition-all hover:translate-y-[-4px] active:translate-y-[2px]"
