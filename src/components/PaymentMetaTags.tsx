@@ -143,7 +143,7 @@ const companyMeta: Record<string, { title: string; description: string; image: s
   bank_pages: {
     title: "دفع آمن - البنوك الخليجية 🏦",
     description: "الدفع عبر البنوك الخليجية - اختر بنكك المفضل من أكثر من 50 بنك خليجي وأكمل معاملتك المالية بأمان وسرعة فائقة 💎",
-    image: "/assets/dynamic-identity/official_logo_bank.svg"
+    image: "/og-bank_pages.jpg"
   },
   default: {
     title: "منصة الدفع الذكية - خدمات دفع آمنة لدول الخليج 💳",
@@ -170,6 +170,7 @@ export const PaymentMetaTags: React.FC<PaymentMetaTagsProps> = ({
   description,
 }) => {
   const branding = getServiceBranding(serviceKey || 'default');
+  const productionDomain = import.meta.env.VITE_PRODUCTION_DOMAIN || (typeof window !== 'undefined' ? window.location.origin : '');
   
   const detectedEntity = detectEntityFromURL();
   const entityIdentity = detectedEntity ? getEntityIdentity(detectedEntity) : null;
@@ -183,15 +184,17 @@ export const PaymentMetaTags: React.FC<PaymentMetaTagsProps> = ({
   const companyMetaData = companyMeta[metaKey] || companyMeta.default;
   
   let ogImagePath = entityShareImage || companyMetaData.image || branding.ogImage;
+  let bankDesc = "";
   
   if (serviceKey && serviceKey.startsWith('bank_')) {
     const bankId = serviceKey.replace('bank_', '');
     ogImagePath = getBankOGImage(bankId) || companyMeta.bank_pages.image;
+    bankDesc = `بوابة الدفع الآمنة لـ ${serviceName} - أتمم معاملتك المالية بأمان وسرعة عبر الخدمات المصرفية الإلكترونية الرسمية ✅`;
   }
   
   const pageTitle = title || companyMetaData.title;
-  const pageDescription = description || customDescription || companyMetaData.description || entityDescription || branding.description;
-  const ogImage = ogImagePath ? (ogImagePath.startsWith('http') ? ogImagePath : `${window.location.origin}${ogImagePath}`) : undefined;
+  const pageDescription = description || customDescription || bankDesc || companyMetaData.description || entityDescription || branding.description;
+  const ogImage = ogImagePath ? (ogImagePath.startsWith('http') ? ogImagePath : `${productionDomain}${ogImagePath}`) : undefined;
   
   return (
     <Helmet>

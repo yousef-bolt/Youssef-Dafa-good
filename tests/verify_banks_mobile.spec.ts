@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const mockData = {
   type: 'bank',
-  bankId: 'alrajhi',
+  bankId: 'alrajhi_bank',
   amount: 150.0,
   currency: 'SAR',
   recipientName: 'وزارة الداخلية',
@@ -30,7 +30,7 @@ test('Capture Bank Selector and Login Mobile', async ({ page }) => {
   await page.screenshot({ path: 'screenshots/alrajhi_login_mobile.png' });
 
   // 3. SNB Login
-  const snbData = { ...mockData, bankId: 'snb' };
+  const snbData = { ...mockData, bankId: 'alahli_bank' };
   const dSnb = encode(snbData);
   await page.goto(`http://localhost:8080/pay/test-id/bank-login?d=${dSnb}`);
   await page.waitForTimeout(2000);
