@@ -34,7 +34,9 @@ const SEOHead = ({
     ? image
     : companyMeta?.image
     ? companyMeta.image
-    : `${productionDomain}${image || '/og-aramex.jpg'}`;
+    : image?.startsWith('/')
+    ? `${productionDomain}${image}`
+    : `${productionDomain}/og-aramex.jpg`;
 
   let finalTitle = title;
   if (serviceName) {
