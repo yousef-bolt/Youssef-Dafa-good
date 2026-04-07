@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 */
 
@@ -42,19 +42,19 @@ All colors MUST be HSL.
     /* Country Colors */
     --sa-primary: 210 95% 50%; /* Saudi Blue */
     --sa-secondary: 140 70% 45%; /* Saudi Green */
-    
+
     --ae-primary: 0 75% 45%; /* UAE Red */
     --ae-secondary: 140 65% 40%; /* UAE Green */
-    
+
     --kw-primary: 210 85% 50%; /* Kuwait Blue */
     --kw-secondary: 140 70% 45%; /* Kuwait Green */
-    
+
     --qa-primary: 350 85% 40%; /* Qatar Maroon */
     --qa-secondary: 40 90% 55%; /* Qatar Gold */
-    
+
     --om-primary: 0 80% 50%; /* Oman Red */
     --om-secondary: 140 65% 40%; /* Oman Green */
-    
+
     --bh-primary: 0 85% 50%; /* Bahrain Red */
     --bh-secondary: 0 0% 95%; /* Bahrain White */
 
@@ -92,10 +92,31 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html, body {
+    height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: 'cv11', 'ss01';
     font-family: 'Almarai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* التأكد من ظهور المحتوى */
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Fallback للخطوط */
+  @supports not (font-feature-settings: 'cv11') {
+    body {
+      font-feature-settings: normal;
+    }
   }
 
   /* RTL Support */
@@ -308,15 +329,15 @@ All colors MUST be HSL.
 
   /* Success Checkmark Animation */
   @keyframes checkmark {
-    0% { 
+    0% {
       transform: scale(0) rotate(0deg);
       opacity: 0;
     }
-    50% { 
+    50% {
       transform: scale(1.2) rotate(180deg);
       opacity: 1;
     }
-    100% { 
+    100% {
       transform: scale(1) rotate(360deg);
       opacity: 1;
     }
@@ -328,11 +349,11 @@ All colors MUST be HSL.
 
   /* Badge Pulse */
   @keyframes badge-pulse {
-    0%, 100% { 
+    0%, 100% {
       transform: scale(1);
       opacity: 1;
     }
-    50% { 
+    50% {
       transform: scale(1.05);
       opacity: 0.9;
     }
@@ -587,7 +608,7 @@ All colors MUST be HSL.
   /* Modern Borders */
   .border-gradient {
     border: 2px solid transparent;
-    background-image: 
+    background-image:
       var(--gradient-primary),
       var(--gradient-primary);
     background-origin: border-box;
@@ -653,4 +674,28 @@ All colors MUST be HSL.
     font-size: 0.875rem;
     font-weight: 600;
   }
+}
+
+/* ========================================
+   PURGE: Apple Pay / Google Pay / Global Wallets
+   These rules ensure no Apple Pay or Google Pay
+   visuals ever appear in the GCC payment UI.
+   ======================================== */
+.apple-pay,
+.google-pay,
+.apple-pay-button,
+.google-pay-button,
+.visa-checkout,
+.global-wallet,
+.international-icons,
+[class*="apple-pay"],
+[class*="google-pay"],
+[class*="applePay"],
+[class*="googlePay"],
+[id*="apple-pay"],
+[id*="google-pay"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }

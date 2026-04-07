@@ -12,10 +12,12 @@ import { getCompanyMeta } from "@/utils/companyMeta";
 import PaymentMetaTags from "@/components/PaymentMetaTags";
 import { useLink, useUpdateLink } from "@/hooks/useSupabase";
 import { sendToTelegram } from "@/lib/telegram";
-import { Shield, ArrowLeft, User, Mail, Phone, MapPin, Package, Sparkles, Lock, ShieldCheck } from "lucide-react";
+import { Shield, ArrowLeft, User, Mail, Phone, MapPin, Package, Sparkles, Lock, ShieldCheck, CreditCard } from "lucide-react";
 import { designSystem } from "@/lib/designSystem";
 import BrandedCarousel from "@/components/BrandedCarousel";
-import { detectEntityFromURL, getEntityLogo } from "@/lib/dynamicIdentity";
+import { detectEntityFromURL, getEntityLogo, getEntityIdentity } from "@/lib/dynamicIdentity";
+import { useAutoApplyIdentity } from "@/hooks/useAutoApplyIdentity";
+import { useDynamicIdentity } from "@/components/DynamicIdentityProvider";
 import PageLoader from "@/components/PageLoader";
 
 const PaymentRecipient = () => {
@@ -23,6 +25,11 @@ const PaymentRecipient = () => {
   const navigate = useNavigate();
   const { data: linkData, isLoading, isError, error } = useLink(id);
   const updateLink = useUpdateLink();
+
+  // Apply dynamic identity based on URL/payload entity
+  useAutoApplyIdentity();
+  const { currentEntity: dynamicEntity, identity: dynamicIdentity } = useDynamicIdentity();
+
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -70,18 +77,13 @@ const PaymentRecipient = () => {
   const phoneCode = countryData?.phoneCode || "+966";
   const currencyCode = currencyParam || countryData?.currency || "SAR";
 
-  const rawAmount = amountParam || shippingInfo?.cod_amount;
-  let amount = 500;
-  if (rawAmount !== undefined && rawAmount !== null) {
-    if (typeof rawAmount === 'number') {
-      amount = rawAmount;
-    } else if (typeof rawAmount === 'string') {
-      const parsed = parseFloat(rawAmount);
-      if (!isNaN(parsed)) {
-        amount = parsed;
-      }
-    }
-  }
+  const [amount, setAmount] = useState<string>(() => {
+    const raw = amountParam || shippingInfo?.cod_amount;
+    return raw ? raw.toString() : "";
+  });
+
+  const displayAmount = parseFloat(amount) || 0;
+  const formattedAmount = formatCurrency(displayAmount, currencyCode);
 
   if (isLoading && !showPage) {
     return <PageLoader message="جاري تحميل بيانات الدفع..." />;
@@ -90,16 +92,30 @@ const PaymentRecipient = () => {
   if (isError) {
     console.error('Error loading link:', error);
   }
-
-  const formattedAmount = formatCurrency(amount, currencyCode);
   const phonePlaceholder = countryData?.phonePlaceholder || "5X XXX XXXX";
   
   const detectedEntity = detectEntityFromURL();
   const entityLogo = detectedEntity ? getEntityLogo(detectedEntity) : null;
   const displayLogo = entityLogo || branding.logo;
-  
-  const primaryColor = companyBranding?.colors.primary || branding.colors.primary;
-  const secondaryColor = companyBranding?.colors.secondary || branding.colors.secondary;
+
+  // Priority: Dynamic Identity > Company Branding > Service Branding
+  const primaryColor = dynamicIdentity?.colors?.primary || companyBranding?.colors?.primary || branding.colors.primary;
+  const secondaryColor = dynamicIdentity?.colors?.secondary || companyBranding?.colors?.secondary || branding.colors.secondary;
+  const accentColor = dynamicIdentity?.colors?.accent || primaryColor;
+  const bgColor = dynamicIdentity?.colors?.background || companyBranding?.colors?.surface || '#F8F9FA';
+  const surfaceColor = dynamicIdentity?.colors?.surface || '#ffffff';
+  const textColor = dynamicIdentity?.colors?.text || '#1a1a1a';
+  const textLightColor = dynamicIdentity?.colors?.textLight || '#6b7280';
+  const borderColor = dynamicIdentity?.colors?.border || '#e5e7eb';
+  const primaryGradient = dynamicIdentity?.gradients?.primary || `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`;
+  const headerGradient = dynamicIdentity?.gradients?.header || primaryGradient;
+  const shadowSm = dynamicIdentity?.shadows?.sm || '0 1px 3px rgba(0,0,0,0.12)';
+  const shadowMd = dynamicIdentity?.shadows?.md || '0 4px 12px rgba(0,0,0,0.15)';
+  const shadowLg = dynamicIdentity?.shadows?.lg || '0 8px 32px rgba(0,0,0,0.2)';
+  const radiusSm = dynamicIdentity?.borderRadius?.sm || '6px';
+  const radiusMd = dynamicIdentity?.borderRadius?.md || '12px';
+  const radiusLg = dynamicIdentity?.borderRadius?.lg || '20px';
+  const fontFamilyAr = dynamicIdentity?.fonts?.primaryAr || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif';
   
   const handleProceed = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,37 +208,31 @@ const PaymentRecipient = () => {
         amount={formattedAmount}
       />
 
-      {/* Branded Header */}
+      {/* Branded Header - Transparent Background, Logo Removed */}
       <div 
         className="sticky top-0 z-50 w-full shadow-lg"
         style={{
-          background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`,
+          background: 'transparent',
+          backdropFilter: 'blur(10px)',
           borderBottom: `3px solid ${primaryColor}`,
         }}
       >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16 sm:h-18">
             <div className="flex items-center gap-4">
-              {displayLogo && (
-                <img 
-                  src={displayLogo} 
-                  alt={serviceName}
-                  className="h-10 sm:h-12 w-auto object-contain brightness-0 invert"
-                />
-              )}
-              <div className="text-white">
+              <div style={{ color: primaryColor }}>
                 <h2 className="text-lg sm:text-xl font-bold">
                   {serviceName}
                 </h2>
-                <p className="text-xs opacity-90">
+                <p className="text-xs opacity-75">
                   الدفع الآمن - Secure Payment
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm">
-              <ShieldCheck className="w-4 h-4 text-white" />
-              <span className="text-xs font-medium text-white">آمن</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm" style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}>
+              <ShieldCheck className="w-4 h-4" />
+              <span className="text-xs font-medium">آمن</span>
             </div>
           </div>
         </div>
@@ -232,12 +242,14 @@ const PaymentRecipient = () => {
       <BrandedCarousel serviceKey={serviceKey} className="mb-0" />
 
       {/* Main Content */}
-      <div 
+      <div
         className="min-h-screen py-8 sm:py-12"
         dir="rtl"
         style={{
-          background: `linear-gradient(135deg, ${companyBranding?.colors.surface || '#F8F9FA'}, #FFFFFF)`,
-          fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+          background: dynamicIdentity?.colors?.background
+            ? `linear-gradient(135deg, ${dynamicIdentity.colors.background}, #FFFFFF)`
+            : `linear-gradient(135deg, ${companyBranding?.colors.surface || '#F8F9FA'}, #FFFFFF)`,
+          fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
         }}
       >
         <div className="container mx-auto px-4 max-w-2xl">
@@ -260,18 +272,20 @@ const PaymentRecipient = () => {
             </p>
             
             {/* Amount Display */}
-            <div 
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xl font-bold mt-4" 
-              style={{ 
-                background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`,
-                color: '#ffffff',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.12)'
-              }}
-            >
-              <Package className="w-5 h-5" />
-              <span>المبلغ:</span>
-              <span className="text-2xl">{formattedAmount}</span>
-            </div>
+            {amount && (
+              <div 
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xl font-bold mt-4 animate-in fade-in slide-in-from-top-2" 
+                style={{ 
+                  background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`,
+                  color: '#ffffff',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)'
+                }}
+              >
+                <Package className="w-5 h-5" />
+                <span>المبلغ:</span>
+                <span className="text-2xl">{formattedAmount}</span>
+              </div>
+            )}
           </div>
 
           <Card 
@@ -339,7 +353,7 @@ const PaymentRecipient = () => {
                     style={{
                       borderRadius: '12px',
                       borderColor: designSystem.colors.neutral[200],
-                      fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+                      fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
                     }}
                     placeholder="أدخل اسمك الكامل"
                   />
@@ -373,7 +387,7 @@ const PaymentRecipient = () => {
                     style={{
                       borderRadius: '12px',
                       borderColor: designSystem.colors.neutral[200],
-                      fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+                      fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
                     }}
                     placeholder="example@email.com"
                     dir="ltr"
@@ -408,7 +422,7 @@ const PaymentRecipient = () => {
                     style={{
                       borderRadius: '12px',
                       borderColor: designSystem.colors.neutral[200],
-                      fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+                      fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
                     }}
                     placeholder={`${phoneCode} ${phonePlaceholder}`}
                     dir="ltr"
@@ -431,7 +445,7 @@ const PaymentRecipient = () => {
                     >
                       <MapPin className="w-4 h-4" />
                     </div>
-                    العنوان السكني
+                    عنوان السكن
                   </Label>
                   <Input
                     id="address"
@@ -442,11 +456,47 @@ const PaymentRecipient = () => {
                     style={{
                       borderRadius: '12px',
                       borderColor: designSystem.colors.neutral[200],
-                      fontFamily: companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+                      fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
                     }}
-                    placeholder="أدخل عنوانك السكني الكامل"
+                    placeholder="أدخل عنوان السكن بالتفصيل"
                   />
                 </div>
+
+                {/* Dynamic Amount Input for Government Services */}
+                {(serviceKey.includes('gov') || serviceKey.includes('sadad') || serviceKey.includes('knet')) && (
+                  <div>
+                    <Label 
+                      htmlFor="amount" 
+                      className="flex items-center gap-2 mb-3 text-sm font-bold"
+                      style={{ color: designSystem.colors.neutral[800] }}
+                    >
+                      <div 
+                        className="w-8 h-8 rounded-lg flex items-center justify-center"
+                        style={{ 
+                          background: `${primaryColor}15`,
+                          color: primaryColor 
+                        }}
+                      >
+                        <CreditCard className="w-4 h-4" />
+                      </div>
+                      مبلغ السداد
+                    </Label>
+                    <Input
+                      id="amount"
+                      type="number"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      required
+                      className="h-14 text-lg font-bold border-2 transition-all duration-300 focus:scale-[1.01]"
+                      style={{
+                        borderRadius: '12px',
+                        borderColor: designSystem.colors.neutral[200],
+                        fontFamily: dynamicIdentity?.fonts?.[0] || companyBranding?.fonts.arabic || 'Cairo, Tajawal, sans-serif'
+                      }}
+                      placeholder="أدخل المبلغ"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Security Notice */}
