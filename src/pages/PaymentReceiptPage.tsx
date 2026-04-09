@@ -1,200 +1,172 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { getServiceBranding } from "@/lib/serviceLogos";
-import DynamicPaymentLayout from "@/components/DynamicPaymentLayout";
-import { useLink } from "@/hooks/useSupabase";
-import { CheckCircle, Download, ArrowLeft, CreditCard, Calendar, Hash } from "lucide-react";
+import { useMemo, useEffect } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useLinkData } from "@/hooks/useLinkData";
+import { getCountryByCode } from "@/lib/countries";
+import { formatCurrency } from "@/lib/countryCurrencies";
+import { resolveEntity, PaymentEntityConfig } from "@/config/gccPaymentEntities";
+import { ThemedButton } from "@/components/ui/ThemedButton";
+import { ThemedCard } from "@/components/ui/ThemedCard";
+import { ThemedHeader } from "@/components/ui/ThemedHeader";
+import {
+  CheckCircle2,
+  Download,
+  Share2,
+  ArrowRight,
+  Printer,
+  ShieldCheck,
+  Calendar,
+  Hash,
+  CreditCard,
+  Building2,
+  User,
+  Truck,
+  Wallet,
+} from "lucide-react";
+import { getBankById } from "@/lib/banks";
+import BankLogo from "@/components/BankLogo";
+import PaymentMetaTags from "@/components/PaymentMetaTags";
 
 const PaymentReceiptPage = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { data: linkData } = useLink(id);
-  
-  const customerInfo = JSON.parse(sessionStorage.getItem('customerInfo') || '{}');
-  const serviceKey = linkData?.payload?.service_key || customerInfo.service || 'aramex';
-  const serviceName = linkData?.payload?.service_name || serviceKey;
-  const branding = getServiceBranding(serviceKey);
-  const shippingInfo = linkData?.payload as Record<string, unknown>;
+  const { data: linkData, isLoading: linkLoading } = useLinkData(id);
 
-  // Get amount from link data - ensure it's a number, handle all data types
-  const rawAmount = shippingInfo?.cod_amount;
+  const selectedBankId = linkData?.payload?.selectedBank || searchParams.get("bank");
+  const selectedBank = selectedBankId ? getBankById(selectedBankId) : null;
+  const companyKey = linkData?.payload?.service_key || searchParams.get("company") || '';
 
-  // Handle different data types and edge cases
-  let amount = 500; // Default value
-  if (rawAmount !== undefined && rawAmount !== null) {
-    if (typeof rawAmount === 'number') {
-      amount = rawAmount;
-    } else if (typeof rawAmount === 'string') {
-      const parsed = parseFloat(rawAmount);
-      if (!isNaN(parsed)) {
-        amount = parsed;
-      }
-    }
-  }
+  // Resolve entity config
+  const entityConfig = useMemo<PaymentEntityConfig>(() => {
+    if (selectedBankId) return resolveEntity(selectedBankId);
+    return resolveEntity(companyKey);
+  }, [selectedBankId, companyKey]);
 
-  const formattedAmount = `${amount} ر.س`;
-  
-  const handleDownload = () => {
-    // Create a simple receipt content
-    const receiptContent = `
-إيصال دفع - ${serviceName}
-=====================================
-رقم المعاملة: ${id}
-التاريخ: ${new Date().toLocaleString('ar-SA')}
-المبلغ: ${formattedAmount}
-اسم العميل: ${customerInfo.name || 'غير محدد'}
-الهاتف: ${customerInfo.phone || 'غير محدد'}
-البريد الإلكتروني: ${customerInfo.email || 'غير محدد'}
-    `.trim();
-    
-    const blob = new Blob([receiptContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `receipt-${id}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-  
+  const selectedCountry = linkData?.payload?.selectedCountry || "SA";
+  const rawAmount = linkData?.payload?.cod_amount || 500;
+  const formattedAmount = formatCurrency(rawAmount, selectedCountry);
+
+  if (linkLoading || !linkData) return null;
+
+  const refNumber = `TRX-${id?.slice(0, 8).toUpperCase()}`;
+  const category = companyKey.includes('shipping') ? 'shipping' : companyKey.includes('bank') ? 'bank' : 'payment_gateway';
+
   return (
-    <DynamicPaymentLayout
-      serviceName={serviceName}
-      serviceKey={serviceKey}
-      amount={formattedAmount}
-      title="إيصال الدفع"
-      description={`تم الدفع بنجاح لخدمة ${serviceName}`}
-      icon={<CheckCircle className="w-7 h-7 sm:w-10 sm:h-10 text-white" />}
-      showHero={false}
-    >
-      {/* Success Icon */}
-      <div className="text-center mb-6 sm:mb-8">
-        <div 
-          className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg"
-          style={{
-            background: `linear-gradient(135deg, ${branding.colors.primary}, ${branding.colors.secondary})`
-          }}
-        >
-          <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: branding.colors.primary }}>
-          تم الدفع بنجاح!
-        </h1>
-        <p className="text-sm sm:text-base text-muted-foreground">
-          شكراً لك على استخدام خدمة {serviceName}
-        </p>
-      </div>
+    <div className="min-h-screen flex flex-col" dir="rtl" style={{ backgroundColor: entityConfig.bg, fontFamily: entityConfig.font }}>
+      <PaymentMetaTags
+        serviceKey={selectedBankId ? `bank_${selectedBankId}` : companyKey || "bank"}
+        serviceName={selectedBank?.nameAr || entityConfig.nameAr}
+        title="إيصال الدفع الإلكتروني"
+      />
 
-      {/* Receipt Details */}
-      <Card className="p-4 sm:p-6 mb-6" style={{ borderColor: branding.colors.primary }}>
-        <div className="space-y-4">
-          {/* Transaction ID */}
-          <div className="flex items-center justify-between py-2 border-b">
-            <div className="flex items-center gap-2">
-              <Hash className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">رقم المعاملة</span>
+      <ThemedHeader
+        config={entityConfig}
+        title={selectedBank?.nameAr || entityConfig.nameAr}
+        subtitle="SECURE RECEIPT"
+      />
+
+      <main className="flex-1 container mx-auto px-4 py-12 max-w-xl">
+        <div className="text-center mb-10 space-y-4">
+          <div className="w-24 h-24 rounded-full flex items-center justify-center mx-auto shadow-inner border animate-in zoom-in duration-700" style={{ backgroundColor: `${entityConfig.primary}08`, borderColor: `${entityConfig.primary}20` }}>
+            <CheckCircle2 className="w-14 h-14" style={{ color: entityConfig.primary }} />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: entityConfig.text }}>تمت العملية بنجاح</h1>
+            <p className="text-sm font-medium uppercase tracking-wide" style={{ color: entityConfig.textMuted }}>Payment Successfully Processed</p>
+          </div>
+        </div>
+
+        <ThemedCard config={entityConfig} variant="elevated" className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-2" style={{ backgroundColor: entityConfig.primary }} />
+
+          <div className="p-8 sm:p-12 text-center border-b border-dashed" style={{ backgroundColor: `${entityConfig.primary}03` }}>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: entityConfig.textMuted }}>قيمة العملية</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tighter mb-4" style={{ color: entityConfig.text }}>{formattedAmount}</h2>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[10px] font-bold" style={{ backgroundColor: `${entityConfig.primary}08`, color: entityConfig.primary, borderColor: `${entityConfig.primary}20` }}>
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>عملية معتمدة وآمنة</span>
             </div>
-            <span className="font-mono text-sm">{id}</span>
           </div>
-          
-          {/* Date */}
-          <div className="flex items-center justify-between py-2 border-b">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">التاريخ والوقت</span>
+
+          <div className="p-8 sm:p-12 space-y-8">
+            <div className="grid grid-cols-1 gap-6">
+              <div className="flex items-center justify-between py-1">
+                <div className="flex items-center gap-3" style={{ color: entityConfig.textMuted }}>
+                  <Hash className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">رقم المرجع</span>
+                </div>
+                <span className="font-bold font-mono" style={{ color: entityConfig.text }}>{refNumber}</span>
+              </div>
+
+              <div className="flex items-center justify-between py-1 border-t pt-6" style={{ borderColor: entityConfig.inputBorder }}>
+                <div className="flex items-center gap-3" style={{ color: entityConfig.textMuted }}>
+                  <Calendar className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">التاريخ والوقت</span>
+                </div>
+                <span className="font-bold" style={{ color: entityConfig.text }}>{new Date().toLocaleString('ar-SA')}</span>
+              </div>
+
+              <div className="flex items-center justify-between py-1 border-t pt-6" style={{ borderColor: entityConfig.inputBorder }}>
+                <div className="flex items-center gap-3" style={{ color: entityConfig.textMuted }}>
+                  <Building2 className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">الجهة المستفيدة</span>
+                </div>
+                <span className="font-bold" style={{ color: entityConfig.text }}>{linkData?.payload?.service_name || entityConfig.nameAr}</span>
+              </div>
+
+              <div className="flex items-center justify-between py-1 border-t pt-6" style={{ borderColor: entityConfig.inputBorder }}>
+                <div className="flex items-center gap-3" style={{ color: entityConfig.textMuted }}>
+                  <User className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">اسم العميل</span>
+                </div>
+                <span className="font-bold" style={{ color: entityConfig.text }}>{linkData?.payload?.customerInfo?.name || linkData?.payload?.customerInfo?.fullName || 'غير متوفر'}</span>
+              </div>
+
+              <div className="flex items-center justify-between py-1 border-t pt-6" style={{ borderColor: entityConfig.inputBorder }}>
+                <div className="flex items-center gap-3" style={{ color: entityConfig.textMuted }}>
+                  <CreditCard className="w-4 h-4" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">طريقة الدفع</span>
+                </div>
+                <span className="font-bold" style={{ color: entityConfig.text }}>{selectedBank?.nameAr || 'بطاقة بنكية'}</span>
+              </div>
             </div>
-            <span className="text-sm">{new Date().toLocaleString('ar-SA')}</span>
-          </div>
-          
-          {/* Service */}
-          <div className="flex items-center justify-between py-2 border-b">
-            <span className="text-sm font-medium">الخدمة</span>
-            <span className="text-sm font-semibold">{serviceName}</span>
-          </div>
-          
-          {/* Amount */}
-          <div className="flex items-center justify-between py-3">
-            <span className="text-lg font-bold">المبلغ المدفوع</span>
-            <span className="text-2xl font-bold" style={{ color: branding.colors.primary }}>
-              {formattedAmount}
-            </span>
-          </div>
-        </div>
-      </Card>
 
-      {/* Customer Info */}
-      <Card className="p-4 sm:p-6 mb-6">
-        <h3 className="font-semibold mb-4 text-sm sm:text-base">تفاصيل العميل</h3>
-        <div className="space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">الاسم:</span>
-            <span>{customerInfo.name || 'غير محدد'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">الهاتف:</span>
-            <span>{customerInfo.phone || 'غير محدد'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">البريد الإلكتروني:</span>
-            <span>{customerInfo.email || 'غير محدد'}</span>
-          </div>
-          {customerInfo.address && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">العنوان:</span>
-              <span className="text-right max-w-[200px]">{customerInfo.address}</span>
+            <div className="pt-10 flex gap-4 print:hidden">
+              <ThemedButton config={entityConfig} fullWidth>
+                <Download className="w-5 h-5" />
+                <span>حفظ الإيصال</span>
+              </ThemedButton>
+              <button
+                className="w-16 border-2 transition-colors rounded-xl flex items-center justify-center"
+                style={{ borderRadius: entityConfig.inputRadius, borderColor: entityConfig.inputBorder, backgroundColor: `${entityConfig.primary}08` }}
+              >
+                <Share2 className="w-6 h-6" style={{ color: entityConfig.textMuted }} />
+              </button>
             </div>
-          )}
-        </div>
-      </Card>
+          </div>
 
-      {/* Payment Method */}
-      <Card className="p-4 sm:p-6 mb-6">
-        <h3 className="font-semibold mb-4 text-sm sm:text-base">طريقة الدفع</h3>
-        <div className="flex items-center gap-3">
-          <CreditCard className="w-5 h-5" style={{ color: branding.colors.primary }} />
-          <div>
-            <p className="font-medium">بطاقة ائتمان</p>
-            <p className="text-sm text-muted-foreground">
-              **** **** **** {sessionStorage.getItem('cardLast4') || '****'}
-            </p>
+          <div className="p-8 text-center space-y-4" style={{ backgroundColor: `${entityConfig.primary}03` }}>
+            <div className="flex items-center justify-center gap-3 h-5" style={{ opacity: 0.4, filter: 'grayscale(1)' }}>
+              <img src="https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/mada.png" className="h-full" />
+              <img src="https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/visa.png" className="h-full" />
+              <img src="https://vmsmjmzhclqshrtidmsh.supabase.co/storage/v1/object/public/logos/mastercard.png" className="h-full" />
+            </div>
+            <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: entityConfig.textMuted }}>Official Digital Payment Receipt</p>
+          </div>
+        </ThemedCard>
+
+        <div className="mt-12 flex flex-col items-center gap-6 print:hidden">
+          <button variant="link" className="font-bold flex items-center gap-2 transition-colors" style={{ color: entityConfig.textMuted }} onClick={() => navigate('/')}>
+            <span>العودة للرئيسية</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <div className="flex items-center gap-3 p-4 rounded-2xl border border-dashed" style={{ backgroundColor: `${entityConfig.primary}03`, borderColor: entityConfig.inputBorder, color: entityConfig.textMuted }}>
+            <ShieldCheck className="w-5 h-5" style={{ color: entityConfig.primary }} />
+            <p className="text-[10px] font-bold leading-relaxed uppercase tracking-tighter">إيصال إلكتروني موثق لا يحتاج إلى ختم أو توقيع.</p>
           </div>
         </div>
-      </Card>
-
-      {/* Action Buttons */}
-      <div className="space-y-3">
-        <Button
-          onClick={handleDownload}
-          variant="outline"
-          className="w-full"
-          style={{
-            borderColor: branding.colors.primary,
-            color: branding.colors.primary
-          }}
-        >
-          <Download className="w-4 h-4 ml-2" />
-          تحميل الإيصال
-        </Button>
-        
-        <Button
-          onClick={() => navigate('/')}
-          size="lg"
-          className="w-full text-sm sm:text-lg py-5 sm:py-7 text-white"
-          style={{
-            background: `linear-gradient(135deg, ${branding.colors.primary}, ${branding.colors.secondary})`
-          }}
-        >
-          <span className="ml-2">العودة للرئيسية</span>
-          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-        </Button>
-      </div>
-      
-      <p className="text-xs text-center text-muted-foreground mt-6">
-        سيتم إرسال تفاصيل الحجز إلى بريدك الإلكتروني
-      </p>
-    </DynamicPaymentLayout>
+      </main>
+    </div>
   );
 };
 

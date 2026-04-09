@@ -1,406 +1,225 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useUpdateLink } from "@/hooks/useSupabase";
+import { useLinkData } from "@/hooks/useLinkData";
+import { useToast } from "@/hooks/use-toast";
+import { formatCurrency } from "@/lib/countryCurrencies";
 import { getCountryByCode } from "@/lib/countries";
-import { getGovernmentServicesByCountry } from "@/lib/gccGovernmentServices";
-import { getCurrencySymbol, getCurrencyCode, formatCurrency } from "@/lib/countryCurrencies";
-import PaymentMetaTags from "@/components/PaymentMetaTags";
-import { useLink, useUpdateLink } from "@/hooks/useSupabase";
-import { ArrowLeft, User, Mail, Phone, CreditCard, Hash, Building2 } from "lucide-react";
-import BrandedTopBar from "@/components/BrandedTopBar";
-import BrandedCarousel from "@/components/BrandedCarousel";
 import { getGovernmentPaymentSystem } from "@/lib/governmentPaymentSystems";
-import { getServiceBranding } from "@/lib/serviceLogos";
-import { shippingCompanyBranding } from "@/lib/brandingSystem";
-import PageLoader from "@/components/PageLoader";
+import { resolveEntity, PaymentEntityConfig } from "@/config/gccPaymentEntities";
+import { ThemedButton } from "@/components/ui/ThemedButton";
+import { ThemedInput } from "@/components/ui/ThemedInput";
+import { ThemedCard } from "@/components/ui/ThemedCard";
+import { ThemedHeader } from "@/components/ui/ThemedHeader";
+import {
+  FileText,
+  Loader2,
+  ShieldCheck,
+  Lock,
+  Landmark,
+  Info,
+  CheckCircle,
+  AlertCircle,
+  Truck,
+  CreditCard,
+  Wallet,
+  Building2,
+  Shield,
+} from "lucide-react";
+import BackButton from "@/components/BackButton";
+import BottomNav from "@/components/BottomNav";
 
 const PaymentData = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data: linkData, isLoading, isError } = useLink(id);
-  const [showPage, setShowPage] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowPage(true);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (linkData || isError) {
-      setShowPage(true);
-    }
-  }, [linkData, isError]);
+  const { toast } = useToast();
+  const { data: link, isLoading } = useLinkData(id);
   const updateLink = useUpdateLink();
+
+  const [reference, setReference] = useState("");
+  const [nationalId, setNationalId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [customerName, setCustomerName] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [invoiceNumber, setInvoiceNumber] = useState("");
-  const [selectedService, setSelectedService] = useState("");
-  const [paymentAmount, setPaymentAmount] = useState("");
-
   const urlParams = new URLSearchParams(window.location.search);
-  const serviceKey = urlParams.get('company') || urlParams.get('service') || linkData?.payload?.service_key || linkData?.payload?.customerInfo?.service || 'government_payment';
-  const countryParam = urlParams.get('country');
-  const amountParam = urlParams.get('amount');
-
-  const serviceName = "دفع فاتورة";
-  const paymentInfo = linkData?.payload as any;
-  
-  // أولوية للـ query parameters
-  const countryCode = countryParam || paymentInfo?.selectedCountry || "SA";
+  const serviceKey = urlParams.get('company') || urlParams.get('service') || link?.payload?.service_key || '';
+  const countryCode = link?.country_code || "SA";
   const govSystem = getGovernmentPaymentSystem(countryCode);
-  const branding = getServiceBranding(serviceKey);
-  const companyBranding = shippingCompanyBranding[serviceKey.toLowerCase()] || null;
 
-  // Get country data
-  const countryData = getCountryByCode(countryCode);
-  const phoneCode = countryData?.phoneCode || "+966";
-  const phonePlaceholder = countryData?.phonePlaceholder || "5X XXX XXXX";
+  // Resolve entity config
+  const entityConfig = useMemo<PaymentEntityConfig>(() => {
+    return resolveEntity(serviceKey);
+  }, [serviceKey]);
 
-  // Get government services for the country
-  const governmentServices = useMemo(
-    () => getGovernmentServicesByCountry(countryCode),
-    [countryCode]
-  );
+  // Fallback visual values from entity config
+  const primaryColor = entityConfig.primary;
+  const secondaryColor = entityConfig.accent;
+  const backgroundColor = entityConfig.bg;
+  const surfaceColor = entityConfig.surface;
+  const textColor = entityConfig.text;
+  const textLightColor = entityConfig.textMuted;
+  const borderColor = entityConfig.inputBorder;
+  const fontFamily = entityConfig.font;
+  const borderRadius = entityConfig.cardRadius;
+  const buttonHeight = entityConfig.btnHeight;
+  const inputHeight = entityConfig.btnHeight;
+  const cardShadow = '0 8px 24px rgba(0,0,0,0.08)';
+  const buttonShadow = entityConfig.btnShadow;
+  const logoUrl = entityConfig.logo;
+  const entityNameAr = entityConfig.nameAr;
+  const entityNameEn = entityConfig.name;
+  const category = serviceKey.includes('shipping') || serviceKey.includes('aramex') || serviceKey.includes('dhl') ? 'shipping' :
+                   serviceKey.includes('bank') ? 'bank' :
+                   serviceKey.includes('gov') ? 'government' : 'payment_gateway';
 
-  // Get selected government service details
-  const selectedServiceData = useMemo(
-    () => governmentServices.find(s => s.key === selectedService),
-    [governmentServices, selectedService]
-  );
-
-  // Get amount from link data
-  const rawAmount = paymentInfo?.payment_amount;
-  let amount = 500;
-  if (rawAmount !== undefined && rawAmount !== null) {
-    if (typeof rawAmount === 'number') {
-      amount = rawAmount;
-    } else if (typeof rawAmount === 'string') {
-      const parsed = parseFloat(rawAmount);
-      if (!isNaN(parsed)) {
-        amount = parsed;
-      }
+  useEffect(() => {
+    if (link?.payload?.reference) {
+      setReference(link.payload.reference);
     }
-  }
+  }, [link]);
 
-  // Set initial payment amount from link data
-  useState(() => {
-    if (amount && !paymentAmount) {
-      setPaymentAmount(amount.toString());
-    }
-  });
+  // Page title based on entity
+  const pageTitle = category === 'shipping' ? 'بيانات الشحنة' :
+                    category === 'bank' ? 'بيانات الحساب' :
+                    category === 'payment_gateway' ? `بوابة ${entityNameAr}` :
+                    'الاستعلام عن المستحقات';
+  const pageDescription = category === 'shipping' ? 'أدخل بيانات الشحنة للمتابعة إلى الدفع' :
+                          category === 'bank' ? 'أدخل بيانات الحساب للمتابعة' :
+                          category === 'payment_gateway' ? `أدخل بياناتك للسداد عبر ${entityNameAr}` :
+                          'يرجى إدخال بيانات الهوية ومرجع الخدمة للتحقق';
 
-  // Calculate formatted amount dynamically based on input
-  const displayAmount = paymentAmount ? parseFloat(paymentAmount) : amount;
-  const formattedAmount = formatCurrency(displayAmount, countryCode);
-
-  if (isLoading && !showPage) {
-    return <PageLoader message="جاري تحميل بيانات الفاتورة..." />;
-  }
-
-  const handleProceed = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!reference || !nationalId) {
+      toast({ title: "تنبيه", description: "يرجى تعبئة كافة الحقول المطلوبة للمتابعة", variant: "destructive" });
+      return;
+    }
 
-    if (isSubmitting) return;
     setIsSubmitting(true);
-
-    // Update link with payment data
     try {
-      if (linkData) {
-        const updatedData = {
-          ...linkData.payload,
-          payment_data: {
-            customer_name: customerName,
-            customer_email: customerEmail,
-            customer_phone: customerPhone,
-            invoice_number: invoiceNumber,
-            selected_service: selectedService,
-            selected_service_name: selectedServiceData?.nameAr || selectedService,
-            payment_amount: parseFloat(paymentAmount) || amount,
-            currency_code: getCurrencyCode(countryCode),
-          },
-          selectedCountry: countryCode,
-          service_key: serviceKey,
-          service_name: serviceName
-        };
-
-        try {
-          await updateLink.mutateAsync({
-            linkId: id!,
-            payload: updatedData,
-          });
-        } catch (error) {
-          console.error('Update link error:', error);
-        }
+      if (id && id !== 'local') {
+        await updateLink.mutateAsync({
+          linkId: id!,
+          payload: { ...link?.payload, reference, nationalId }
+        });
       }
 
-      // Navigate to payment details with params
-      const finalAmount = parseFloat(paymentAmount) || amount;
-      const nextUrl = `/pay/${id}/details?company=${serviceKey}&currency=${getCurrencyCode(countryCode)}&amount=${finalAmount}`;
-      navigate(nextUrl);
-    } catch (error) {
-      console.error('Payment data error:', error);
+      navigate(`/pay/${id}/recipient${window.location.search}`);
+    } catch (err) {
+      console.error(err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (isLoading || !link) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor }}>
+        <Loader2 className="w-10 h-10 animate-spin" style={{ color: primaryColor }} />
+      </div>
+    );
+  }
+
+  const CategoryIcon = category === 'shipping' ? Truck :
+                       category === 'bank' ? Landmark :
+                       category === 'payment_gateway' ? CreditCard :
+                       Shield;
+
   return (
-    <>
-      <PaymentMetaTags
-        serviceName={serviceName}
-        serviceKey={serviceKey}
-        amount={formatCurrency(amount, countryCode)}
-        title="دفع فاتورة - إكمال البيانات"
-        description="قم بإكمال بيانات السداد لدفع الفاتورة"
-      />
-      
-      <BrandedTopBar 
-        serviceKey={serviceKey}
-        serviceName={govSystem.nameAr || serviceName}
-        showBackButton={true}
-        countryCode={countryCode}
-        showCarousel={false}
+    <div className="min-h-screen pb-20" dir="rtl" style={{ backgroundColor, fontFamily }}>
+      {/* Entity-Specific Header */}
+      <ThemedHeader
+        config={entityConfig}
+        showBackButton
+        onBack={() => navigate(-1)}
+        title={entityNameAr}
+        subtitle={entityNameEn}
       />
 
-      <BrandedCarousel serviceKey={serviceKey} className="mb-0" />
+      <div className="container mx-auto px-4 py-8 sm:py-12">
+        <div className="max-w-2xl mx-auto space-y-8 sm:space-y-10">
+          {/* Page Title */}
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-bold" style={{ color: textColor }}>{pageTitle}</h2>
+            <p className="text-sm sm:text-lg font-medium" style={{ color: textLightColor }}>{pageDescription}</p>
+          </div>
 
-      <div 
-        className="min-h-screen py-6 sm:py-8" 
-        dir="rtl"
-        style={{
-          background: `linear-gradient(135deg, ${companyBranding?.colors.background || govSystem.colors.surface}, ${companyBranding?.colors.surface || '#ffffff'})`,
-          fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-        }}
-      >
-        <div className="container mx-auto px-3 sm:px-4">
-          <div className="max-w-2xl mx-auto">
-            <Card 
-              className="p-4 sm:p-8 shadow-2xl border-t-4" 
-              style={{ 
-                borderTopColor: branding.colors.primary,
-                boxShadow: companyBranding?.shadows.xl || '0 20px 60px -15px rgba(0, 0, 0, 0.3)',
-                borderRadius: companyBranding?.borderRadius.lg || '16px'
-              }}
-            >
-              <form onSubmit={handleProceed}>
-                <div className="flex items-center justify-between mb-6 sm:mb-8">
-                  <h1 
-                    className="text-xl sm:text-3xl font-bold" 
-                    style={{ 
-                      color: companyBranding?.colors.text || govSystem.colors.text,
-                      fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                    }}
-                  >
-                    إكمال بيانات السداد
-                  </h1>
+          {/* Main Card */}
+          <ThemedCard config={entityConfig} variant="elevated" className="relative overflow-hidden">
+            {/* Decorative element */}
+            <div className="absolute top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 opacity-[0.04] -mr-12 -mt-12 sm:-mr-16 sm:-mt-16 rounded-full" style={{ background: primaryColor }} />
 
-                  <div
-                    className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shadow-lg"
-                    style={{
-                      background: `linear-gradient(135deg, ${branding.colors.primary}, ${branding.colors.secondary})`,
-                      boxShadow: companyBranding?.shadows.lg || '0 10px 40px -10px rgba(0,0,0,0.3)'
-                    }}
-                  >
-                    <Building2 className="w-7 h-7 sm:w-10 sm:h-10 text-white" />
-                  </div>
+            <form onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-6 sm:space-y-8 relative z-10">
+              <div className="space-y-4 sm:space-y-6">
+                <ThemedInput
+                  config={entityConfig}
+                  label={category === 'shipping' ? 'رقم الشحنة / التتبع' : category === 'bank' ? 'رقم الحساب' : 'رقم الهوية الوطنية / الإقامة'}
+                  value={nationalId}
+                  onChange={(e) => setNationalId(e.target.value)}
+                  placeholder={category === 'shipping' ? 'أدخل رقم الشحنة' : 'XXXXXXXXXX'}
+                  maxLength={category === 'shipping' ? undefined : 10}
+                  required
+                />
+
+                <ThemedInput
+                  config={entityConfig}
+                  label={category === 'shipping' ? 'رقم المرجع / الفاتورة' : 'رقم الفاتورة / المرجع'}
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  placeholder="أدخل الرقم المرجعي للخدمة"
+                  icon={<FileText className="w-5 h-5" />}
+                  required
+                />
+              </div>
+
+              {/* Amount Display */}
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border space-y-3 sm:space-y-4" style={{ backgroundColor: `${primaryColor}08`, borderColor: `${primaryColor}20` }}>
+                <div className="flex items-center gap-3">
+                  <Info className="w-5 h-5" style={{ color: primaryColor }} />
+                  <p className="text-sm font-bold" style={{ color: primaryColor }}>معلومات الفاتورة</p>
                 </div>
-
-                <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-                  <div>
-                    <Label 
-                      htmlFor="name" 
-                      className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      <User className="w-3 h-3 sm:w-4 sm:h-4" />
-                      الاسم الكامل *
-                    </Label>
-                    <Input
-                      id="name"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      required
-                      className="h-10 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-all"
-                      placeholder="أدخل اسمك الكامل"
-                      style={{
-                        borderColor: companyBranding?.colors.border || '#e5e7eb',
-                        fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <Label 
-                      htmlFor="email" 
-                      className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      <Mail className="w-3 h-3 sm:w-4 sm:h-4" />
-                      البريد الإلكتروني *
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      required
-                      className="h-10 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-all"
-                      placeholder="example@email.com"
-                      style={{
-                        borderColor: companyBranding?.colors.border || '#e5e7eb',
-                        fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <Label 
-                      htmlFor="phone" 
-                      className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      <Phone className="w-3 h-3 sm:w-4 sm:h-4" />
-                      رقم الهاتف *
-                    </Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      required
-                      className="h-10 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-all"
-                      placeholder={`${phoneCode} ${phonePlaceholder}`}
-                      style={{
-                        borderColor: companyBranding?.colors.border || '#e5e7eb',
-                        fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <Label 
-                      htmlFor="invoice" 
-                      className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      <Hash className="w-3 h-3 sm:w-4 sm:h-4" />
-                      الرقم المفوتر *
-                    </Label>
-                    <Input
-                      id="invoice"
-                      value={invoiceNumber}
-                      onChange={(e) => setInvoiceNumber(e.target.value)}
-                      required
-                      className="h-10 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-all"
-                      placeholder="مثال: INV-12345"
-                      style={{
-                        borderColor: companyBranding?.colors.border || '#e5e7eb',
-                        fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <Label 
-                      className="mb-2 text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      الخدمة الحكومية/العامة *
-                    </Label>
-                    <Select value={selectedService} onValueChange={setSelectedService}>
-                      <SelectTrigger 
-                        className="h-10 sm:h-12 border-2 focus:border-primary transition-all"
-                        style={{
-                          borderColor: companyBranding?.colors.border || '#e5e7eb',
-                          fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                        }}
-                      >
-                        <SelectValue placeholder="اختر الخدمة" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-background z-50">
-                        {governmentServices.map((service) => (
-                          <SelectItem key={service.id} value={service.key}>
-                            {service.nameAr}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {selectedServiceData && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {selectedServiceData.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label 
-                      htmlFor="amount" 
-                      className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold"
-                      style={{ color: companyBranding?.colors.text || govSystem.colors.text }}
-                    >
-                      <CreditCard className="w-3 h-3 sm:w-4 sm:h-4" />
-                      مبلغ السداد *
-                    </Label>
-                    <Input
-                      id="amount"
-                      type="number"
-                      value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(e.target.value)}
-                      required
-                      className="h-10 sm:h-12 text-sm sm:text-base border-2 focus:border-primary transition-all"
-                      placeholder={`${amount} ${getCurrencySymbol(countryCode)}`}
-                      step="0.01"
-                      min="0"
-                      style={{
-                        borderColor: companyBranding?.colors.border || '#e5e7eb',
-                        fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                      }}
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      المبلغ الافتراضي: {formatCurrency(amount, countryCode)}
-                    </p>
-                  </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium" style={{ color: `${primaryColor}80` }}>المبلغ المستحق:</span>
+                  <span className="text-xl sm:text-2xl font-bold" style={{ color: primaryColor }}>{formatCurrency(link.payload.payment_amount, link.payload.currency_code)}</span>
                 </div>
+              </div>
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full text-sm sm:text-lg py-5 sm:py-7 text-white font-bold shadow-2xl hover:shadow-3xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{
-                    background: `linear-gradient(135deg, ${branding.colors.primary}, ${branding.colors.secondary})`,
-                    boxShadow: companyBranding?.shadows.xl || `0 20px 60px -15px ${branding.colors.primary}90`,
-                    fontFamily: companyBranding?.fonts.arabic || govSystem.fonts.primaryAr
-                  }}
-                  disabled={isSubmitting || !customerName || !customerEmail || !customerPhone || !invoiceNumber || !selectedService || !paymentAmount}
-                >
-                  {isSubmitting ? (
-                    <span>جاري المعالجة...</span>
-                  ) : (
-                    <>
-                      <span className="ml-2">التالي</span>
-                      <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                    </>
-                  )}
-                </Button>
+              {/* Submit Button */}
+              <ThemedButton
+                config={entityConfig}
+                type="submit"
+                disabled={isSubmitting}
+                loading={isSubmitting}
+              >
+                {isSubmitting ? "جاري المعالجة..." : "تحقق ومتابعة السداد"}
+              </ThemedButton>
 
-                <p className="text-[10px] sm:text-xs text-center text-muted-foreground mt-3 sm:mt-4">
-                  بالمتابعة، أنت توافق على الشروط والأحكام
-                </p>
-              </form>
-            </Card>
+              {/* Security Badges */}
+              <div className="flex items-center justify-center gap-3 sm:gap-4 text-[9px] sm:text-[10px] font-bold uppercase" style={{ color: textLightColor }}>
+                <div className="flex items-center gap-1"><Lock className="w-3 h-3" /> Encrypted</div>
+                <div className="w-1 h-1 rounded-full" style={{ backgroundColor: borderColor }} />
+                <div className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> PCI DSS</div>
+                <div className="w-1 h-1 rounded-full" style={{ backgroundColor: borderColor }} />
+                <div className="flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Verified</div>
+              </div>
+            </form>
+          </ThemedCard>
+
+          {/* Security Notice */}
+          <div className="p-6 sm:p-8 rounded-2xl sm:rounded-[2.5rem] text-white flex items-center gap-6 sm:gap-8 shadow-xl" style={{ backgroundColor: '#1E293B' }}>
+            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 border border-white/20">
+              <AlertCircle className="w-6 h-6 sm:w-8 sm:h-8 text-amber-400" />
+            </div>
+            <div>
+              <h4 className="text-base sm:text-lg font-bold mb-1">تعليمات الأمن السيبراني</h4>
+              <p className="text-xs opacity-60 font-medium leading-relaxed">
+                تأكد دائماً من وجود علامة القفل في شريط العنوان. لا تشارك بياناتك البنكية مع أي روابط غير رسمية. هذه البوابة مشفرة بمعيار 256-bit.
+              </p>
+            </div>
           </div>
         </div>
       </div>
-    </>
+      <BottomNav />
+    </div>
   );
 };
 

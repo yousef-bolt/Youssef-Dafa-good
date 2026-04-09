@@ -1,5 +1,6 @@
 import { serviceLogos } from './serviceLogos';
-import { bankBranding } from './brandingSystem';
+import { bankBranding, utilityBranding } from './brandingSystem';
+import { governmentPaymentSystems } from './governmentPaymentSystems';
 
 import heroAramex from '@/assets/hero-aramex.jpg';
 import heroDhl from '@/assets/hero-dhl.jpg';
@@ -117,6 +118,7 @@ const getCompanyHeaderImages = (serviceKey: string): string[] => {
 const generateEntitiesFromServices = (): Record<string, DynamicIdentityEntity> => {
   const entities: Record<string, DynamicIdentityEntity> = {};
   
+  // Shipping Services
   Object.entries(serviceLogos).forEach(([key, service]) => {
     const headerImages = getCompanyHeaderImages(key);
     
@@ -125,7 +127,7 @@ const generateEntitiesFromServices = (): Record<string, DynamicIdentityEntity> =
       animated_header_images: headerImages.length > 0 ? headerImages : [service.heroImage || service.ogImage || ''],
       header_position: 'below_top_bar',
       payment_share_image: service.ogImage || '',
-      payment_share_description: service.description || `خدمات ${key}`,
+      payment_share_description: service.description || `خدمات ${key} الرسمية`,
       colors: {
         primary: service.colors.primary,
         secondary: service.colors.secondary,
@@ -133,10 +135,33 @@ const generateEntitiesFromServices = (): Record<string, DynamicIdentityEntity> =
       },
       fonts: ['Cairo', 'Tajawal', 'Arial'],
       buttons: {
-        style: 'rounded',
+        style: key === 'dhl' || key === 'fedex' ? 'flat' : 'rounded',
         hover: 'darken',
       },
       background_images: headerImages.length > 0 ? headerImages : [service.heroImage || service.ogImage || ''],
+      auto_apply: true,
+    };
+  });
+
+  // Utility Services
+  Object.entries(utilityBranding).forEach(([key, service]) => {
+    entities[key] = {
+      logo: service.logoUrl || '',
+      animated_header_images: [],
+      header_position: 'top',
+      payment_share_image: service.logoUrl || '',
+      payment_share_description: service.description,
+      colors: {
+        primary: service.colors.primary,
+        secondary: service.colors.secondary,
+        background: service.colors.background,
+      },
+      fonts: [service.fonts.arabic, service.fonts.primary],
+      buttons: {
+        style: 'sharp',
+        hover: 'darken',
+      },
+      background_images: [],
       auto_apply: true,
     };
   });
@@ -149,11 +174,11 @@ const generateEntitiesFromBanks = (): Record<string, DynamicIdentityEntity> => {
   
   Object.entries(bankBranding).forEach(([key, bank]) => {
     entities[`bank_${key}`] = {
-      logo: '',
+      logo: bank.logoUrl || '',
       animated_header_images: [],
       header_position: 'below_top_bar',
-      payment_share_image: '',
-      payment_share_description: `الخدمات المصرفية الإلكترونية - ${bank.nameAr}`,
+      payment_share_image: `/og-bank-${key}.jpg`,
+      payment_share_description: `الخدمات المصرفية الإلكترونية الآمنة - ${bank.nameAr}`,
       colors: {
         primary: bank.colors.primary,
         secondary: bank.colors.secondary || bank.colors.primary,
@@ -177,10 +202,39 @@ const generateEntitiesFromBanks = (): Record<string, DynamicIdentityEntity> => {
   return entities;
 };
 
+const generateEntitiesFromGovSystems = (): Record<string, DynamicIdentityEntity> => {
+  const entities: Record<string, DynamicIdentityEntity> = {};
+
+  Object.entries(governmentPaymentSystems).forEach(([key, gov]) => {
+    entities[`gov_${key.toLowerCase()}`] = {
+      logo: gov.logo || '',
+      animated_header_images: gov.heroImage ? [gov.heroImage] : [],
+      header_position: 'below_top_bar',
+      payment_share_image: gov.heroImage || '',
+      payment_share_description: gov.description,
+      colors: {
+        primary: gov.colors.primary,
+        secondary: gov.colors.secondary,
+        background: gov.colors.background,
+      },
+      fonts: [gov.fonts.primaryAr, gov.fonts.primary],
+      buttons: {
+        style: gov.countryCode === 'KW' ? 'flat' : 'rounded',
+        hover: 'highlight',
+      },
+      background_images: gov.heroImage ? [gov.heroImage] : [],
+      auto_apply: true,
+    };
+  });
+
+  return entities;
+};
+
 export const dynamicIdentityConfig: DynamicIdentityConfig = {
   entities: {
     ...generateEntitiesFromServices(),
     ...generateEntitiesFromBanks(),
+    ...generateEntitiesFromGovSystems(),
     chalets: {
       logo: '/assets/dynamic-identity/official_logo_chalets.svg',
       animated_header_images: [
@@ -208,8 +262,8 @@ export const dynamicIdentityConfig: DynamicIdentityConfig = {
         '/assets/dynamic-identity/gov_image3.svg'
       ],
       header_position: 'below_top_bar',
-      payment_share_image: '/og-government_payment.jpg',
-      payment_share_description: 'خدمة دفع حكومية آمنة وموثوقة | الخدمات الحكومية الرسمية بضغطة زر | دفع سريع ومضمون',
+      payment_share_image: '/gov-sadad-official.png',
+      payment_share_description: 'بوابة الدفع الحكومية الموحدة - سدد رسوم الخدمات الحكومية والفواتير الرسمية بأمان تام وسهولة ✅',
       colors: { primary: '#004080', secondary: '#0073E6', background: '#E6F0FF' },
       fonts: ['Cairo', 'Tajawal', 'Arial'],
       buttons: { style: 'flat', hover: 'highlight' },
@@ -227,8 +281,8 @@ export const dynamicIdentityConfig: DynamicIdentityConfig = {
         '/assets/dynamic-identity/local_image3.svg'
       ],
       header_position: 'below_top_bar',
-      payment_share_image: '/og-local_payment.jpg',
-      payment_share_description: 'دفع محلي سريع وآمن | جميع طرق الدفع المحلية في مكان واحد | دعم مدى وفيزا وماستركارد',
+      payment_share_image: '/assets/dynamic-identity/official_logo_local.svg',
+      payment_share_description: 'خدمات الدفع المحلي الموحدة - سدد فواتير الخدمات العامة والاتصالات والرسوم المحلية بأمان تام عبر بوابتنا المعتمدة ✅',
       colors: { primary: '#008000', secondary: '#00C000', background: '#E6FFE6' },
       fonts: ['Cairo', 'Tajawal', 'Arial'],
       buttons: { style: 'rounded', hover: 'darken' },
@@ -411,14 +465,54 @@ export const detectEntityFromURL = (): string | null => {
   
   const path = window.location.pathname.toLowerCase();
   if (path.includes('chalet')) return 'chalets';
-  if (path.includes('government') || path.includes('gov')) return 'government_payment';
+  if (path.includes('government') || path.includes('gov')) {
+    // Try to detect country from path for gov systems
+    if (path.includes('/sa/')) return 'gov_sa';
+    if (path.includes('/ae/')) return 'gov_ae';
+    if (path.includes('/kw/')) return 'gov_kw';
+    if (path.includes('/qa/')) return 'gov_qa';
+    if (path.includes('/om/')) return 'gov_om';
+    if (path.includes('/bh/')) return 'gov_bh';
+    return 'government_payment';
+  }
   if (path.includes('local')) return 'local_payment';
   if (path.includes('invoice')) return 'invoices';
   if (path.includes('contract')) return 'contracts';
   if (path.includes('health')) return 'health_links';
   if (path.includes('bank')) return 'bank_pages';
-  
+
   return entity;
+};
+
+/**
+ * Apply full brand CSS from entity identity to document root
+ * Used by useAutoApplyIdentity hook for automatic brand injection
+ */
+export const applyFullBrandCSS = (brand: DynamicIdentityEntity): void => {
+  const root = document.documentElement;
+
+  // Apply CSS custom properties
+  if (brand.colors) {
+    root.style.setProperty('--dynamic-primary', brand.colors.primary || '');
+    root.style.setProperty('--dynamic-secondary', brand.colors.secondary || '');
+    root.style.setProperty('--dynamic-background', brand.colors.background || '#ffffff');
+  }
+
+  // Apply fonts
+  if (brand.fonts && brand.fonts.length > 0) {
+    root.style.setProperty('--dynamic-font-primary', brand.fonts[0] || 'inherit');
+    root.style.setProperty('--dynamic-font-secondary', brand.fonts[1] || brand.fonts[0] || 'inherit');
+  }
+
+  // Apply button styling
+  if (brand.buttons) {
+    const buttonRadius = brand.buttons.style === 'rounded' ? '12px' : brand.buttons.style === 'flat' ? '4px' : '0px';
+    root.style.setProperty('--dynamic-button-radius', buttonRadius);
+    root.setAttribute('data-button-hover', brand.buttons.hover || 'darken');
+  }
+
+  // Set entity data attribute
+  root.setAttribute('data-entity', 'branded');
 };
 
 export default dynamicIdentityConfig;
